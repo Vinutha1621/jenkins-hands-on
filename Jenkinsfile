@@ -1,17 +1,9 @@
-@Library('my-shared-library') _
-
 pipeline {
     agent {
         label 'linux-agent'
     }
 
     stages {
-        stage('Welcome') {
-            steps {
-                sayHello()
-            }
-        }
-
         stage('Build') {
             steps {
                 echo 'Building application'
@@ -20,7 +12,20 @@ pipeline {
 
         stage('Test') {
             steps {
-                echo 'Testing application'
+                script {
+                    try {
+                        sh 'exit 1'
+                    }
+                    catch (Exception e) {
+                        echo 'Test stage encountered an error!'
+                    }
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application'
             }
         }
     }
