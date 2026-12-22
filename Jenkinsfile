@@ -1,24 +1,26 @@
+@Library('my-shared-library') _
+
 pipeline {
     agent {
         label 'linux-agent'
     }
 
     stages {
+        stage('Welcome') {
+            steps {
+                sayHello()
+            }
+        }
+
         stage('Build') {
             steps {
-                echo 'Building application - Version 2'
+                echo 'Building application'
             }
         }
 
         stage('Test') {
             steps {
                 echo 'Testing application'
-            }
-        }
-
-        stage('Deploy') {
-            steps {
-                echo 'Deploying application'
             }
         }
     }
