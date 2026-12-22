@@ -10,14 +10,9 @@ pipeline {
 
         stage('Test') {
             steps {
-                script {
-                    try {
-                        echo 'Running tests...'
-                        sh 'exit 1'
-                    } catch (Exception e) {
-                        env.TEST_FAILED = 'true'
-                        echo "Test failed: ${e.message}"
-                    }
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                    echo 'Running tests...'
+                    sh 'exit 1'
                 }
             }
         }
@@ -25,16 +20,6 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying application...'
-            }
-        }
-
-        stage('Final Status') {
-            steps {
-                script {
-                    if (env.TEST_FAILED == 'true') {
-                        error('Pipeline failed because Test stage failed')
-                    }
-                }
             }
         }
     }
