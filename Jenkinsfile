@@ -1,7 +1,5 @@
 pipeline {
-    agent {
-        label 'linux-agent'
-    }
+    agent { label 'linux-agent' }
 
     stages {
         stage('Build') {
@@ -14,10 +12,11 @@ pipeline {
             steps {
                 script {
                     try {
+                        echo 'Running tests...'
                         sh 'exit 1'
-                    }
-                    catch (Exception e) {
-                        echo 'Test stage encountered an error!'
+                    } catch (Exception e) {
+                        env.TEST_FAILED = 'true'
+                        echo "Test failed: ${e.message}"
                     }
                 }
             }
@@ -25,7 +24,17 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying application'
+                echo 'Deploying application...'
+            }
+        }
+
+        stage('Final Status') {
+            steps {
+                script {
+                    if (env.TEST_FAILED == 'true') {
+                        error('Pipeline failed because Test stage failed')
+                    }
+                }
             }
         }
     }
